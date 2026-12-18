@@ -20,7 +20,6 @@
 //-------------------------------------------------------------------
 // SOC_I2S_HW_VERSION_1 chip (the original ESP32 and ESP32-S2)
 //-------------------------------------------------------------------
-
 // There is no simple Big-Endian setting in the I2S configuration.
 // The hardware architecture inherently expects data to be preloaded/written in Little-Endian format.
 // The software (here) must do the necessary byte swapping for it..

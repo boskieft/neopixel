@@ -14,8 +14,21 @@
 
 // Minimum and maximum size of one single DMA chunk
 // Ensure yourself that calculated MIN and MAX values are integers (no fractions)
-static const size_t BYTES_PER_I2S_FRAME = 4;                                 // 1 frame = 4 bytes (16-bit stereo)
-static const uint32_t MIN_FRAMES_PER_DMA_CHUNK = 32 / BYTES_PER_I2S_FRAME;   // 8 frames, too small will make driver unstable
+static const size_t BYTES_PER_I2S_FRAME = 4; // 1 frame = 4 bytes (16-bit stereo)
+#if (SOC_I2S_HW_VERSION_1)
+// NOTE: !! VSC is not aware of this ESP32xx define, therefore syntax highlighting does NOT work here !!
+//-------------------------------------------------------------------
+// SOC_I2S_HW_VERSION_1 chip (the original ESP32 and ESP32-S2)
+//-------------------------------------------------------------------
+// DMA chunks must be >= 56 bytes, smaller may cause truncation of DMA transfer, resulting in incorrect last pixel(s)
+static const uint32_t MIN_FRAMES_PER_DMA_CHUNK = 64 / BYTES_PER_I2S_FRAME; // 16 frames
+#else
+//-------------------------------------------------------------------
+// SOC_I2S_HW_VERSION_2 chip (ESP32-S3 and later, incl C3 and C6)
+//-------------------------------------------------------------------
+// Chunks must be >= 32 bytes
+static const uint32_t MIN_FRAMES_PER_DMA_CHUNK = 32 / BYTES_PER_I2S_FRAME; // 8 frames
+#endif
 static const uint32_t MAX_FRAMES_PER_DMA_CHUNK = 4000 / BYTES_PER_I2S_FRAME; // 1000 frames, limited by ESP32 DMA hardware (absolute max is 4032 for newer ESP32xx types)
 static const size_t DUMMY_FLUSH_BYTES = MIN_FRAMES_PER_DMA_CHUNK * BYTES_PER_I2S_FRAME;
 
